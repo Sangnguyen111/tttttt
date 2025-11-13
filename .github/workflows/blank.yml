@@ -1,0 +1,38 @@
+name: Show IPs of 10 Runners
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/1 * * * *"  # 15 phút chạy 1 lần (tuỳ bạn)
+
+jobs:
+  show-ip:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]  # 10 runner
+
+    steps:
+      - name: Show job index
+        run: echo "Job number:"
+
+      - name: Show public IP (ifconfig.me)
+        run: |
+          echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] Matrix index: ${{ matrix.idx }}"
+          echo "Public IP via ifconfig.me:"
+          curl -s ifconfig.me || echo "Failed to get IP"
+          echo ""
+
+      - name: Show public IP (api.ipify.org)
+        run: |
+          echo "Public IP via api.ipify.org:"
+          curl -s https://api.ipify.org || echo "Failed to get IP"
+          echo ""
+
+      - name: Show runner info
+        run: |
+          echo "Runner name: $RUNNER_NAME"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner arch: $RUNNER_ARCH"
